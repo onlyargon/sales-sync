@@ -24,6 +24,10 @@ SalesSync is a Next.js application that searches and edits sales transactions in
 
 4. Run `npm run dev` and open [SalesSync](http://127.0.0.1:3000). This starts the web app and the replication worker. To run the production build on this machine, use `npm run build` followed by `npm start`.
 
+## Run on Vercel
+
+Set `DATABASE_URL`, `MONGODB_URI`, and `MONGODB_DB` for the Vercel deployment. Saving a shared transaction starts replication after the response. The dashboard's replication status checks also retry queued edits when their backoff has elapsed. The deployed app handles both operations.
+
 ## Verify the assignment
 
 1. Check that the dashboard shows 18,000 unique transactions and 6,000 in each storage group. **PostgreSQL** and **MongoDB** each list 12,000 records. **All databases** lists each transaction once.

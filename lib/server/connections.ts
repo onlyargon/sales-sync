@@ -24,7 +24,7 @@ export function mongoClient() {
   if (!uri) throw new Error("MONGODB_URI is missing.");
   return (connections.salesMongo ??= new MongoClient(uri, {
     serverSelectionTimeoutMS: 6_000,
-    timeoutMS: 10_000,
+    socketTimeoutMS: 10_000,
     readPreference: "primary",
     writeConcern: { w: "majority" },
   }));

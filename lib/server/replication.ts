@@ -2,7 +2,7 @@ import { postgres } from "./connections";
 import { replicateToMongo } from "./mongo-transactions";
 import { postgresRecord } from "./postgres-transactions";
 
-export async function replicateNext() {
+export async function replicateNext(transactionId: string | null = null) {
   const client = await postgres().connect();
   try {
     await client.query("BEGIN");
@@ -10,8 +10,10 @@ export async function replicateNext() {
       `SELECT transaction_id, revision, attempts
        FROM sales_sync.replication_outbox
        WHERE delivered_at IS NULL AND next_attempt_at <= now()
+         AND ($1::text IS NULL OR transaction_id = $1)
        ORDER BY next_attempt_at, transaction_id
        LIMIT 1 FOR UPDATE SKIP LOCKED`,
+      [transactionId],
     );
     const job = rows[0];
     if (!job) {

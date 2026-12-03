@@ -1,9 +1,12 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { failure, parseScope } from "@/lib/server/http";
+import { replicateNext } from "@/lib/server/replication";
 import { detail, edit } from "@/lib/server/service";
 import { InputError, parseChanges, validId } from "@/lib/server/validation";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
 const editBody = z.strictObject({
   placement: z.enum(["postgres", "mongo", "shared"]),
@@ -35,6 +38,9 @@ export async function PATCH(request: Request, { params }: Context) {
     }
     const { placement, revision, changes } = editBody.parse(await request.json());
     const transaction = await edit({ id, placement, revision, changes: parseChanges(changes) });
+    if (transaction.placement === "shared") {
+      after(async () => { await replicateNext(transaction.id); });
+    }
     return Response.json({ transaction });
   } catch (error) {
     return failure(error);
